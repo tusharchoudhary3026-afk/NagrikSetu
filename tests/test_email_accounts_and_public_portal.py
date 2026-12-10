@@ -92,10 +92,10 @@ def test_public_can_open_portal_but_not_government_page(db):
     app.run()
     app.switch_page("pages/10_Public_Portal.py").run()
     assert not app.exception
-    assert any("Submit a civic concern" in item.value for item in app.markdown)
+    assert any("Submit a civic concern" in item.value for item in app.title)
     app.switch_page("pages/9_Security.py").run()
     assert not app.exception
-    assert any("isn&#x27;t available to your account" in item.value for item in app.markdown)
+    assert any("This page isn't available to your account" in item.value for item in app.title)
 
 
 def test_public_portal_returns_only_the_owner_cases(db):
