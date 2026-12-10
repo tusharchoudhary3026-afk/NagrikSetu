@@ -4,6 +4,11 @@ from .db import fetch_all
 
 
 def list_own_complaints(user_id: int) -> list[dict]:
+    # SQLite INTEGER binding is signed 64-bit; reject invalid identifiers before
+    # binding so malformed lookups fail closed with an empty result.
+    if (isinstance(user_id, bool) or not isinstance(user_id, int)
+            or user_id < 1 or user_id > 2**63 - 1):
+        return []
     return fetch_all(
         "SELECT c.id,c.case_id,c.original_text,c.language,c.location,c.issue,c.state_name,c.city_name,c.area_name,c.created_at, "
         "(SELECT s.top3 FROM suggestions s WHERE s.complaint_id=c.id ORDER BY s.id DESC LIMIT 1) AS top3, "
