@@ -191,8 +191,21 @@ def insert_public_submission(rec: dict, route: dict, submitted_by: int | None = 
                              split_proposal: dict | None = None) -> int:
     """Persist the complaint, its routing suggestion, and initial ledger event atomically."""
     import json
-    from .intake import normalize_location
+    from .intake import MAX_COMPLAINT_CHARS, normalize_location
     from .suggestions import selected_department
+
+    if not isinstance(rec, dict):
+        raise ValueError("Complaint submission must be a record.")
+    for field, limit, label in (
+        ("case_id", 128, "Case ID"),
+        ("original_text", MAX_COMPLAINT_CHARS, "Complaint text"),
+        ("language", 32, "Language"),
+    ):
+        value = rec.get(field)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{label} is required.")
+        if len(value) > limit:
+            raise ValueError(f"{label} must be {limit} characters or fewer.")
 
     cols = ["case_id", "parent_id", "original_text", "language", "normalized_text",
             "channel", "location", "location_normalized", "issue", "requested_action", "missing_fields", "is_synthetic",
