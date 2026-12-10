@@ -103,7 +103,7 @@ def test_public_user_is_blocked_from_duplicate_page(db, monkeypatch):
     app.run()
     app.switch_page("pages/9_Duplicates.py").run()
     assert not app.exception
-    assert any("This page isn&#x27;t available to your account" in item.value for item in app.markdown)
+    assert any("This page isn't available to your account" in item.value for item in app.title)
     assert not any("Ranked candidates" in item.value for item in app.markdown)
 
 
