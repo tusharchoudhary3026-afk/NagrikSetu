@@ -284,7 +284,7 @@ def test_unauthenticated_app_visit_shows_only_sign_in(db):
     from streamlit.testing.v1 import AppTest
     app = AppTest.from_file(Path(__file__).resolve().parent.parent / "app.py", default_timeout=20).run()
     assert not app.exception
-    assert any("NagrikSetu" in element.value for element in app.markdown)
+    assert any("Welcome to NagrikSetu" in element.value for element in app.title)
     assert not any("Submit a civic concern" in element.value for element in app.markdown)
 
 
