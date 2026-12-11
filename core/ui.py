@@ -5,39 +5,119 @@ import streamlit as st
 from html import escape
 
 
+THEME_PALETTES = {
+    "light": {
+        "muted": "#52645A", "warning": "#875200", "warning_bg": "#FFF2D6",
+        "danger": "#A62822", "danger_bg": "#FCE9E7", "success": "#216E4E",
+        "success_bg": "#E6F4EC", "info": "#285E9B", "info_bg": "#E8F1FC",
+        "border": "#829287", "primary_soft": "#E2EEE7", "on_primary": "#FFFFFF",
+        "on_primary_muted": "#F1F8F4", "focus_ring": "#FFFFFF",
+        "google_bg": "#FFFFFF", "google_text": "#1F1F1F", "google_border": "#747775",
+        "google_blue": "#4285F4", "google_green": "#34A853", "google_yellow": "#FBBC05",
+        "google_red": "#EA4335",
+        "login_overlay": "rgba(247, 248, 246, .18)", "shadow": "rgba(23, 43, 35, .09)",
+    },
+    "dark": {
+        "muted": "#B7C7BD", "warning": "#F2C66D", "warning_bg": "#382D18",
+        "danger": "#FF938A", "danger_bg": "#412321", "success": "#75D6A8",
+        "success_bg": "#0E3325", "info": "#8EC5FF", "info_bg": "#1E2A3D",
+        "border": "#6C8275", "primary_soft": "#244132", "on_primary": "#101A15",
+        "on_primary_muted": "#F4FAF6", "focus_ring": "#101A15",
+        "google_bg": "#FFFFFF", "google_text": "#1F1F1F", "google_border": "#747775",
+        "google_blue": "#4285F4", "google_green": "#34A853", "google_yellow": "#FBBC05",
+        "google_red": "#EA4335",
+        "login_overlay": "rgba(16, 26, 21, .78)", "shadow": "rgba(0, 0, 0, .32)",
+    },
+}
 
-def apply_demo_style():
+
+def active_theme_type() -> str:
+    """Read Streamlit's public theme context, with a safe test-mode fallback."""
+    try:
+        return "dark" if st.context.theme.type == "dark" else "light"
+    except Exception:
+        return "light"
+
+
+def _active_theme_palette() -> dict[str, str]:
+    """Return semantic styling tokens for Streamlit's selected theme."""
+    return THEME_PALETTES[active_theme_type()]
+
+
+def apply_demo_style(login_background_data: str | None = None):
     if st.session_state.get("_nagriksetu_style_rendered"):
         return
-    st.markdown(
+    palette = _active_theme_palette()
+    theme_tokens = " ".join(
+        f"--nf-{name.replace('_', '-')}: {value};" for name, value in palette.items()
+    )
+    login_background = ""
+    if login_background_data:
+        login_background = f"""
+        .stApp, [data-testid="stAppViewContainer"] {{
+            background-image: linear-gradient(var(--nf-login-overlay), var(--nf-login-overlay)),
+                url("data:image/png;base64,{login_background_data}");
+            background-position: center; background-size: cover; background-attachment: fixed;
+        }}
+        [data-testid="stMain"] {{ background: transparent; }}
+        .stMainBlockContainer {{ max-width: 760px; padding-top: 12vh; }}
+        .st-key-login-welcome {{
+            padding: clamp(2rem, 7vw, 5rem) clamp(1.5rem, 6vw, 4rem); text-align: center;
+            border: 1px solid var(--nf-border); border-radius: 28px;
+            background: var(--secondary-background-color);
+            box-shadow: 0 24px 70px var(--nf-shadow); backdrop-filter: blur(10px);
+        }}
+        .st-key-login-welcome button {{ min-height: 3.25rem; border-radius: 12px; }}
+        .st-key-login-welcome button[kind="primary"] {{
+            background: var(--primary-color); border-color: var(--primary-color);
+            color: var(--nf-on-primary); -webkit-text-fill-color: var(--nf-on-primary);
+        }}
+        .st-key-login-google button {{
+            background: var(--nf-google-bg) !important; color: var(--nf-google-text) !important;
+            -webkit-text-fill-color: var(--nf-google-text) !important;
+            border: 1px solid var(--nf-google-border) !important; border-radius: 8px !important;
+            box-shadow: none !important;
+        }}
+        .st-key-login-google button::before {{
+            content: "G"; margin-right: .65rem; font: 700 1.1rem/1 Arial, sans-serif;
+            background: conic-gradient(from -45deg, var(--nf-google-blue) 0 25%,
+                var(--nf-google-green) 25% 50%, var(--nf-google-yellow) 50% 75%,
+                var(--nf-google-red) 75% 100%);
+            background-clip: text; -webkit-background-clip: text; color: transparent;
+            -webkit-text-fill-color: transparent;
+        }}
+        @media (max-width: 640px) {{ .stMainBlockContainer {{ padding-top: 7vh; }} }}
         """
+    css = """
         <style>
         :root {
-            --ink: var(--text-color, #172B23);
-            --muted: color-mix(in srgb, var(--text-color, #172B23) 78%, var(--background-color, #FFFFFF));
-            --navy: var(--primary-color, #174C3C);
-            --green: var(--primary-color, #326D57);
-            --blue: var(--primary-color, #326D57);
-            --teal: var(--primary-color, #237A52);
-            --mint: rgba(50,109,87,.12);
-            --sky: var(--background-color, #EEF1EF);
-            --saffron: #F2B84B;
-            --warning-background: rgba(242,184,75,.16);
-            --danger: #B42318;
-            --danger-background: rgba(180,35,24,.12);
-            --success: var(--primary-color, #237A52);
-            --success-background: rgba(35,122,82,.14);
-            --neutral-background: var(--background-color, #EEF1EF);
-            --line: rgba(127,143,132,.28);
-            --paper: var(--secondary-background-color, #FFFFFF);
+            --ink: var(--text-color);
+            --muted: var(--nf-muted);
+            --navy: var(--primary-color);
+            --green: var(--primary-color);
+            --blue: var(--primary-color);
+            --teal: var(--primary-color);
+            --mint: var(--nf-primary-soft);
+            --sky: var(--background-color);
+            --saffron: var(--nf-warning);
+            --warning-background: var(--nf-warning-bg);
+            --danger: var(--nf-danger);
+            --danger-background: var(--nf-danger-bg);
+            --success: var(--nf-success);
+            --success-background: var(--nf-success-bg);
+            --neutral-background: var(--secondary-background-color);
+            --line: var(--nf-border);
+            --paper: var(--secondary-background-color);
             --font-ui: Inter, "Noto Sans Devanagari", "Segoe UI", system-ui, sans-serif;
-            --hero-gradient: var(--primary-color, #326D57);
+            --hero-gradient: var(--primary-color);
         }
+        :root { __THEME_TOKENS__ }
+        __LOGIN_BACKGROUND__
         html, body { font-family: var(--font-ui); }
         html { font-size: 16px; }
         .stApp {
-            background: var(--background-color, #F7F8F6);
-            color: var(--text-color, #172B23);
+            background-color: var(--background-color);
+            color: var(--text-color);
         }
         header[data-testid="stHeader"] { background: transparent; }
         .block-container { max-width: 1220px; padding: 1.25rem 1.5rem 3rem; }
@@ -48,26 +128,31 @@ def apply_demo_style():
         [data-testid="stCaptionContainer"] p { color: var(--muted); }
         [data-testid="stMetric"] {
             background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
-            padding: 14px 18px; box-shadow: 0 5px 18px rgba(23,43,35,.05);
+            padding: 14px 18px; box-shadow: 0 5px 18px var(--nf-shadow);
         }
         [data-testid="stMetricLabel"] { color: var(--muted); }
         [data-testid="stMetricValue"] { color: var(--ink); }
         [data-testid="stVerticalBlockBorderWrapper"] > div {
             background: var(--paper); border: 1px solid var(--line) !important;
-            border-radius: 18px !important; box-shadow: 0 7px 22px rgba(16,37,59,.055);
+            border-radius: 18px !important; box-shadow: 0 7px 22px var(--nf-shadow);
             transition: transform .18s ease, box-shadow .18s ease;
         }
         [data-testid="stVerticalBlockBorderWrapper"] > div:hover {
-            transform: translateY(-2px); box-shadow: 0 12px 26px rgba(23,43,35,.09);
+            transform: translateY(-2px); box-shadow: 0 12px 26px var(--nf-shadow);
         }
         .stButton > button, .stPageLink > a, [data-testid="stFormSubmitButton"] button {
             min-height: 44px; padding: .55rem 1rem; border-radius: 12px !important;
             border: 1px solid var(--line) !important; font-weight: 650;
             background: var(--paper) !important; color: var(--ink) !important;
             font-family: var(--font-ui) !important;
-            box-shadow: 0 3px 10px rgba(23,76,60,.07);
+            box-shadow: 0 3px 10px var(--nf-shadow);
             transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease,
                 filter .18s ease;
+        }
+        .stButton > button:disabled, [data-testid="stFormSubmitButton"] button:disabled,
+        [data-testid="stDownloadButton"] button:disabled {
+            opacity: .55; cursor: not-allowed; box-shadow: none !important;
+            filter: none !important; transform: none !important;
         }
         @media (hover: hover) and (pointer: fine) {
             .stButton > button:hover:not(:disabled), .stPageLink > a:hover,
@@ -75,22 +160,22 @@ def apply_demo_style():
             [data-testid="stDownloadButton"] button:hover:not(:disabled),
             [data-testid="stSidebarNav"] a:hover {
                 transform: translateY(-2px); border-color: var(--teal) !important;
-                box-shadow: 0 0 0 3px rgba(35,122,82,.12),
-                    0 0 22px rgba(35,122,82,.28), 0 8px 20px rgba(23,76,60,.16);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 14%, transparent),
+                    0 0 22px color-mix(in srgb, var(--primary-color) 28%, transparent), 0 8px 20px var(--nf-shadow);
                 filter: saturate(1.08);
             }
             [data-testid="stTextInputRootElement"]:hover,
             [data-testid="stTextAreaRootElement"]:hover,
             [data-testid="stSelectbox"] div:has(> [role="combobox"]):hover {
-                border-color: rgba(35,122,82,.72) !important;
-                box-shadow: 0 0 0 3px rgba(35,122,82,.10), 0 0 18px rgba(35,122,82,.16);
+                border-color: var(--primary-color) !important;
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 12%, transparent), 0 0 18px color-mix(in srgb, var(--primary-color) 18%, transparent);
                 transition: box-shadow .18s ease, border-color .18s ease;
             }
             [data-testid="stExpander"] summary:hover,
             [data-testid="stTabs"] button:hover,
             [role="radio"]:hover, [role="checkbox"]:hover,
             [role="option"]:hover {
-                filter: drop-shadow(0 0 7px rgba(35,122,82,.24));
+                filter: drop-shadow(0 0 7px color-mix(in srgb, var(--primary-color) 24%, transparent));
                 transition: filter .18s ease;
             }
         }
@@ -98,7 +183,7 @@ def apply_demo_style():
         [data-testid="stFormSubmitButton"] button:active:not(:disabled),
         [data-testid="stDownloadButton"] button:active:not(:disabled) {
             transform: translateY(0) scale(.985);
-            box-shadow: 0 0 0 2px rgba(35,122,82,.16), 0 3px 10px rgba(23,76,60,.12);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 18%, transparent), 0 3px 10px var(--nf-shadow);
         }
         .stButton > button[kind="primary"],
         button[kind*="primary"],
@@ -112,20 +197,20 @@ def apply_demo_style():
         form button[type="submit"],
         [data-testid="stFormSubmitButton"] button:not(:disabled),
         [data-testid="stBaseButton-primary"] {
-            background: var(--primary-color, #326D57) !important;
-            background-color: var(--primary-color, #326D57) !important; border: 0 !important; color: #fff !important;
-            -webkit-text-fill-color: #fff !important;
+            background: var(--primary-color) !important;
+            background-color: var(--primary-color) !important; border: 0 !important; color: var(--nf-on-primary) !important;
+            -webkit-text-fill-color: var(--nf-on-primary) !important;
         }
         .stButton > button[kind="primary"] *,
         button[kind*="primary"] *,
         [data-testid="stBaseButton-primary"] *,
         [data-testid="stFormSubmitButton"] *,
         [data-testid="stFormSubmitButton"] button[kind="primary"] *,
-        [data-testid="stFormSubmitButton"] [data-testid="stBaseButton-primary"] * { color: #fff !important; }
+        [data-testid="stFormSubmitButton"] [data-testid="stBaseButton-primary"] * { color: var(--nf-on-primary) !important; }
         button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible,
         [role="combobox"]:focus-visible {
-            outline: 3px solid var(--primary-color, #326D57) !important; outline-offset: 3px !important;
-            box-shadow: 0 0 0 2px #fff !important;
+            outline: 3px solid var(--primary-color) !important; outline-offset: 3px !important;
+            box-shadow: 0 0 0 2px var(--nf-focus-ring) !important;
         }
         [data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
         [data-testid="stSelectbox"] div:has(> [role="combobox"]) {
@@ -152,7 +237,7 @@ def apply_demo_style():
         [data-testid="stFormSubmitButton"] button *,
         button[data-testid="stFormSubmitButton"] *,
         .stFormSubmitButton button *, form button[type="submit"] * {
-            color: #fff !important; -webkit-text-fill-color: #fff !important;
+            color: var(--nf-on-primary) !important; -webkit-text-fill-color: var(--nf-on-primary) !important;
         }
         [data-testid="stTextInputRootElement"]:has(input[type="password"]) [data-testid="stIconMaterial"] {
             font-size: 0 !important; line-height: 1 !important;
@@ -175,12 +260,12 @@ def apply_demo_style():
         }
         .st-key-nf-page-hero {
             position: relative; overflow: hidden; border-radius: 22px; padding: clamp(24px, 4vw, 42px);
-            color: #fff; background: var(--hero-gradient); box-shadow: 0 16px 36px rgba(23,76,60,.16);
+            color: var(--nf-on-primary); background: var(--hero-gradient); box-shadow: 0 16px 36px var(--nf-shadow);
             margin: 4px 0 24px;
         }
-        .st-key-nf-page-hero h1 { color: #fff !important; font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 12px; }
-        .st-key-nf-page-hero [data-testid="stCaptionContainer"] p { color: #fff !important; max-width: 850px; font-size: 1.04rem; }
-        .nf-eyebrow { color: rgba(255,255,255,.88); text-transform: uppercase; letter-spacing: .14em;
+        .st-key-nf-page-hero h1 { color: var(--nf-on-primary) !important; font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 12px; }
+        .st-key-nf-page-hero [data-testid="stCaptionContainer"] p { color: var(--nf-on-primary) !important; max-width: 850px; font-size: 1.04rem; }
+        .nf-eyebrow { color: var(--nf-on-primary-muted); text-transform: uppercase; letter-spacing: .14em;
             font-size: .75rem; font-weight: 800; margin-bottom: 12px; }
         .nf-section-kicker { color: var(--blue); text-transform: uppercase; letter-spacing: .13em;
             font-size: .72rem; font-weight: 800; margin-bottom: 6px; }
@@ -189,37 +274,37 @@ def apply_demo_style():
         [data-testid="stSidebarNav"] { background: transparent; gap: .25rem; }
         [data-testid="stSidebarNav"] a {
             min-height: 44px; padding: .45rem .75rem; border: 1px solid transparent;
-            border-radius: 10px; font-weight: 650; color: var(--text-color, #172B23) !important;
-            -webkit-text-fill-color: var(--text-color, #172B23) !important;
+            border-radius: 10px; font-weight: 650; color: var(--text-color) !important;
+            -webkit-text-fill-color: var(--text-color) !important;
             transition: background .18s ease, color .18s ease, box-shadow .18s ease,
                 border-color .18s ease, transform .18s ease;
         }
         [data-testid="stSidebarNav"] a span,
         [data-testid="stSidebarNav"] a p,
         [data-testid="stSidebarNav"] a div {
-            color: var(--text-color, #172B23) !important;
-            -webkit-text-fill-color: var(--text-color, #172B23) !important;
+            color: var(--text-color) !important;
+            -webkit-text-fill-color: var(--text-color) !important;
         }
         [data-testid="stSidebarNav"] a [data-testid="stIconMaterial"],
         [data-testid="stSidebarNav"] a svg,
         [data-testid="stSidebarNav"] a svg path {
-            color: var(--primary-color, #326D57) !important;
-            fill: var(--primary-color, #326D57) !important;
-            -webkit-text-fill-color: var(--primary-color, #326D57) !important;
+            color: var(--primary-color) !important;
+            fill: var(--primary-color) !important;
+            -webkit-text-fill-color: var(--primary-color) !important;
         }
         [data-testid="stSidebarNav"] a:hover {
-            background: var(--mint); border-color: rgba(50,109,87,.24); color: var(--ink);
-            box-shadow: 0 0 0 2px rgba(35,122,82,.08);
+            background: var(--mint); border-color: var(--nf-border); color: var(--ink);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 10%, transparent);
             transform: translateY(-1px);
         }
         [data-testid="stSidebarNav"] a[aria-current="page"] {
-            background: var(--mint); border-color: rgba(50,109,87,.24);
-            color: var(--text-color, #172B23) !important;
-            -webkit-text-fill-color: var(--text-color, #172B23) !important;
+            background: var(--mint); border-color: var(--nf-border);
+            color: var(--text-color) !important;
+            -webkit-text-fill-color: var(--text-color) !important;
             border-left: 3px solid var(--green);
         }
         header[data-testid="stHeader"] button[aria-label*="sidebar" i] {
-            color: var(--primary-color, #326D57) !important;
+            color: var(--primary-color) !important;
             background: var(--mint) !important;
             border: 1px solid var(--line) !important;
             opacity: 1 !important;
@@ -232,16 +317,16 @@ def apply_demo_style():
         }
         header[data-testid="stHeader"] button[aria-label*="sidebar" i]::after {
             content: "•••";
-            color: #000 !important;
-            -webkit-text-fill-color: #000 !important;
+            color: var(--text-color) !important;
+            -webkit-text-fill-color: var(--text-color) !important;
             font: 700 15px/1 Arial, sans-serif;
             letter-spacing: 1px;
             transform: translateY(-1px);
         }
         .st-key-resident-complaint-total [data-testid="stMetric"] {
             background: var(--paper);
-            border-color: rgba(35,122,82,.22);
-            box-shadow: 0 12px 28px rgba(23,76,60,.09);
+            border-color: var(--nf-border);
+            box-shadow: 0 12px 28px var(--nf-shadow);
         }
         .st-key-resident-complaint-total [data-testid="stMetricValue"] {
             color: var(--green); font-weight: 800;
@@ -256,8 +341,20 @@ def apply_demo_style():
             color: var(--primary-color) !important;
             -webkit-text-fill-color: var(--primary-color) !important;
         }
-        [data-testid="stSidebar"] { background: var(--secondary-background-color, #FFFFFF); border-right: 1px solid var(--line); }
+        [data-testid="stSidebar"] { background: var(--secondary-background-color); border-right: 1px solid var(--line); }
         [data-testid="stExpander"] { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+        .floating-contact-btn {
+            position: fixed; bottom: 25px; right: 25px; z-index: 999999;
+            background: var(--primary-color); color: var(--nf-on-primary) !important;
+            -webkit-text-fill-color: var(--nf-on-primary) !important;
+            padding: 10px 18px; border-radius: 50px; box-shadow: 0 4px 12px var(--nf-shadow);
+            font-family: var(--font-ui); font-size: 13px; font-weight: 600; text-decoration: none;
+            display: flex; align-items: center; gap: 6px; transition: transform .2s ease;
+        }
+        .floating-contact-btn:hover {
+            transform: scale(1.05); color: var(--nf-on-primary) !important;
+            -webkit-text-fill-color: var(--nf-on-primary) !important;
+        }
         @media (max-width: 1100px) {
             .block-container { padding: .75rem .85rem 2rem; }
             [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: .8rem; }
@@ -307,13 +404,21 @@ def apply_demo_style():
                 box-sizing: border-box;
             }
         }
+        @media (max-width: 640px) {
+            .floating-contact-btn {
+                left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+                justify-content: center; box-sizing: border-box; min-height: 46px;
+            }
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
         }
         </style>
-        """,
-        unsafe_allow_html=True,
+        """
+    css = css.replace("__THEME_TOKENS__", theme_tokens).replace(
+        "__LOGIN_BACKGROUND__", login_background
     )
+    st.markdown(css, unsafe_allow_html=True)
     st.session_state["_nagriksetu_style_rendered"] = True
 
 

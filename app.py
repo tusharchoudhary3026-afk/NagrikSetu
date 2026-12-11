@@ -199,37 +199,9 @@ if user:
     apply_demo_style()
     render_userbar(user)
 else:
-    apply_demo_style()
     background_path = Path(__file__).parent / "assets" / "login-background.png"
     background_data = base64.b64encode(background_path.read_bytes()).decode("ascii")
-    st.markdown(f"""
-    <style>
-      .stApp, [data-testid="stAppViewContainer"] {{
-        background-image: linear-gradient(rgba(247, 248, 246, .18), rgba(247, 248, 246, .18)),
-          url("data:image/png;base64,{background_data}");
-        background-position: center;
-        background-size: cover;
-        background-attachment: fixed;
-      }}
-      [data-testid="stMain"] {{ background: transparent; }}
-      .stMainBlockContainer {{ max-width: 760px; padding-top: 12vh; }}
-      .st-key-login-welcome {{
-        padding: clamp(2rem, 7vw, 5rem) clamp(1.5rem, 6vw, 4rem);
-        text-align: center;
-        border: 1px solid var(--border-color, rgba(255,255,255,.72));
-        border-radius: 28px;
-        background: var(--secondary-background-color);
-        box-shadow: 0 24px 70px rgba(20, 62, 75, .16);
-        backdrop-filter: blur(10px);
-      }}
-      .st-key-login-welcome button {{ min-height: 3.25rem; border-radius: 12px; }}
-      .st-key-login-welcome button[kind="primary"] {{
-        background: var(--primary-color);
-        border-color: var(--primary-color);
-      }}
-      @media (max-width: 640px) {{ .stMainBlockContainer {{ padding-top: 7vh; }} }}
-    </style>
-    """, unsafe_allow_html=True)
+    apply_demo_style(login_background_data=background_data)
     login_view = st.session_state.get("login_view", "welcome")
     if login_view not in {"welcome", "signin", "signup"}:
         login_view = "welcome"
@@ -440,41 +412,6 @@ router.run()
 # --- Non-invasive Floating Contact Widget (Forces Gmail Web) ---
 if user:
     st.markdown("""
-<style>
-.floating-contact-btn {
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    background: var(--primary-color, #326D57);
-    color: white !important;
-    padding: 10px 18px;
-    border-radius: 50px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    z-index: 999999;
-    font-family: sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: transform 0.2s ease;
-}
-.floating-contact-btn:hover {
-    transform: scale(1.05);
-    color: white !important;
-}
-@media (max-width: 640px) {
-    .floating-contact-btn {
-        left: 12px;
-        right: 12px;
-        bottom: max(12px, env(safe-area-inset-bottom));
-        justify-content: center;
-        box-sizing: border-box;
-        min-height: 46px;
-    }
-}
-</style>
 <a href="https://mail.google.com/mail/?view=cm&fs=1&to=aarohigupta2124@gmail.com&su=NagrikSetu%20Support%20Inquiry" target="_blank" class="floating-contact-btn">
     💬 Contact Us (Gmail)
 </a>
