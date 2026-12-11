@@ -19,12 +19,33 @@ backgroundColor = "#F7F8F6"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#172B23"
 font = "sans serif"
+redColor = "#A62822"
+orangeColor = "#875200"
+yellowColor = "#875200"
+greenColor = "#216E4E"
+blueColor = "#285E9B"
+grayColor = "#52645A"
+chartCategoricalColors = ["#326D57", "#285E9B", "#875200", "#A62822", "#6B4E8A", "#287A78"]
 
 [theme.light]
 primaryColor = "#326D57"
 backgroundColor = "#F7F8F6"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#172B23"
+redColor = "#A62822"
+redBackgroundColor = "#FCE9E7"
+orangeColor = "#875200"
+orangeBackgroundColor = "#FFF2D6"
+yellowColor = "#875200"
+yellowBackgroundColor = "#FFF2D6"
+greenColor = "#216E4E"
+greenBackgroundColor = "#E6F4EC"
+blueColor = "#285E9B"
+blueBackgroundColor = "#E8F1FC"
+grayColor = "#52645A"
+grayBackgroundColor = "#E9EEEA"
+chartCategoricalColors = ["#326D57", "#285E9B", "#875200", "#A62822", "#6B4E8A", "#287A78"]
+chartSequentialColors = ["#E6F4EC", "#C9E8D6", "#A8D8BD", "#83C9A3", "#60B889", "#449D71", "#32815D", "#286A4E", "#20563F", "#174331"]
 
 [theme.light.sidebar]
 primaryColor = "#326D57"
@@ -33,13 +54,27 @@ secondaryBackgroundColor = "#F7F8F6"
 textColor = "#172B23"
 
 [theme.dark]
-primaryColor = "#1F6544"
+primaryColor = "#63B28D"
 backgroundColor = "#101A15"
 secondaryBackgroundColor = "#1A2720"
 textColor = "#EEF5EF"
+redColor = "#FF938A"
+redBackgroundColor = "#412321"
+orangeColor = "#F2C66D"
+orangeBackgroundColor = "#382D18"
+yellowColor = "#F2C66D"
+yellowBackgroundColor = "#382D18"
+greenColor = "#75D6A8"
+greenBackgroundColor = "#0E3325"
+blueColor = "#8EC5FF"
+blueBackgroundColor = "#1E2A3D"
+grayColor = "#B7C7BD"
+grayBackgroundColor = "#26352D"
+chartCategoricalColors = ["#75D6A8", "#8EC5FF", "#F2C66D", "#FF938A", "#C8A5F4", "#77D5CF"]
+chartSequentialColors = ["#173B2D", "#1D4B37", "#245C41", "#2D704D", "#3A875D", "#4A9F70", "#60B889", "#83C9A3", "#A8D8BD", "#D1EBDD"]
 
 [theme.dark.sidebar]
-primaryColor = "#1F6544"
+primaryColor = "#63B28D"
 backgroundColor = "#17231C"
 secondaryBackgroundColor = "#1A2720"
 textColor = "#EEF5EF"
