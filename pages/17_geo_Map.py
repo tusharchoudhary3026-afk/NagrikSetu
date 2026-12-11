@@ -8,7 +8,7 @@ from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 
 from core.staff_dashboard import list_staff_cases
-from core.ui import apply_demo_style, render_hero, require_permission
+from core.ui import active_theme_type, apply_demo_style, render_hero, require_permission
 
 
 # These are approximate demo centers, not authoritative ward boundaries or
@@ -78,7 +78,9 @@ mapped_areas = {
 }
 unmapped_count = sum(count for area, count in area_counts.items() if area not in mapped_areas)
 
-map_view = folium.Map(location=CITY_CENTER, zoom_start=12, tiles="OpenStreetMap")
+map_tiles = "CartoDB dark_matter" if active_theme_type() == "dark" else "OpenStreetMap"
+map_marker_color = "lightgreen" if active_theme_type() == "dark" else "blue"
+map_view = folium.Map(location=CITY_CENTER, zoom_start=12, tiles=map_tiles)
 marker_cluster = MarkerCluster(name="Approximate area counts").add_to(map_view)
 for area, count in sorted(mapped_areas.items(), key=lambda item: item[0].casefold()):
     lat, lon = AREA_CENTERS[area.casefold()]
@@ -93,7 +95,7 @@ for area, count in sorted(mapped_areas.items(), key=lambda item: item[0].casefol
         location=(lat, lon),
         popup=popup,
         tooltip=f"{safe_area} · {count} complaints (approximate area)",
-        icon=folium.Icon(color="blue", icon="info-sign"),
+        icon=folium.Icon(color=map_marker_color, icon="info-sign"),
     ).add_to(marker_cluster)
 
 st_folium(map_view, width=None, height=520, use_container_width=True)
