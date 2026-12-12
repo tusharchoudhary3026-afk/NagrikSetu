@@ -17,6 +17,22 @@ python -m scripts.init_db
 python -m streamlit run app.py
 ```
 
+The React/TypeScript Glimm theme animation lives in
+`frontend/src/components/ui/glimm-theme.tsx`. Its built Streamlit component is
+checked into `components/theme_toggle/frontend`; after editing the React source,
+rebuild it from `frontend` with `npm run build:theme-component`.
+
+The animated NagrikSetu welcome screen is in
+`frontend/src/components/ui/x-modern-stunning-sign-in.tsx` and its scoped styles
+are in `frontend/src/components/ui/x-modern-stunning-sign-in.css`. Rebuild its
+Streamlit bundle from `frontend` with `npm run build:login-component`. Its
+Create account and Sign in actions connect to the app's existing registration
+and authentication forms. The signed-in navbar uses the reusable liquid-metal
+Sign out button in `frontend/src/components/ui/liquid-metal-button.tsx`; its
+label and surface adapt to the active Light or Dark theme. The welcome screen
+keeps its standard account buttons. Rebuild the navbar action bundle from
+`frontend` with `npm run build:navbar-component`.
+
 Speech transcription reads `SARVAM_API_KEY` from `.env`, `.streamlit/secrets.toml`,
 or the process environment. `.env` and `secrets.toml` are ignored by Git; never commit a real key.
 

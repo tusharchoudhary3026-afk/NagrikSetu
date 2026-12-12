@@ -35,12 +35,15 @@ def test_light_and_dark_theme_tokens_meet_contrast_targets():
         assert _contrast(theme["primaryColor"], body_background) >= 3
         assert _contrast(palette["border"], body_background) >= 3
         assert _contrast(palette["border"], surface) >= 3
+        assert all(_contrast(color, body_background) >= 3
+                   for color in palette["chart_series"])
         for name in ("danger", "warning", "success", "info"):
             assert _contrast(palette[name], palette[f"{name}_bg"]) >= 4.5
 
 
 def test_streamlit_config_has_switchable_themes_and_sidebar_palettes():
     config = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    assert config["theme"]["base"] == "light"
     assert config["client"]["toolbarMode"] == "minimal"
     for mode in ("light", "dark"):
         theme = config["theme"][mode]
@@ -53,8 +56,17 @@ def test_streamlit_config_has_switchable_themes_and_sidebar_palettes():
 
 
 def test_custom_color_rules_are_centralized_in_the_theme_helper():
-    css = (ROOT / "core" / "ui.py").read_text(encoding="utf-8").split('css = """', 1)[1]
+    css = (ROOT / "ui" / "theme.py").read_text(encoding="utf-8").split('css = """', 1)[1]
     css = css.split('"""', 1)[0]
     assert not re.search(r"#[0-9A-Fa-f]{3,8}\b|rgba?\(", css)
     app = (ROOT / "app.py").read_text(encoding="utf-8")
     assert "<style>" not in app
+    assert "init_theme()" in app
+    assert "render_theme_selector()" in app
+
+
+def test_theme_preference_uses_query_parameter_before_session_state():
+    theme = (ROOT / "ui" / "theme.py").read_text(encoding="utf-8")
+    assert 'query_theme = st.query_params.get("theme")' in theme
+    assert 'st.query_params["theme"] = selected' in theme
+    assert 'saved_theme if saved_theme in THEME_PALETTES else "light"' in theme

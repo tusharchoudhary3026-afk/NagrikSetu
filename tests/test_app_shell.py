@@ -23,6 +23,25 @@ def test_logged_out_app_shell_keeps_navigation_registered_and_shows_login(monkey
     assert not any("Sign in to access this page" in element.value for element in app.error)
 
 
+def test_theme_selector_defaults_light_and_persists_dark_across_reruns(monkeypatch, db):
+    monkeypatch.delenv("NYAYAFLOW_SETUP_TOKEN", raising=False)
+    root = Path(__file__).resolve().parent.parent
+    app = AppTest.from_file(root / "app.py", default_timeout=20).run()
+    assert not app.exception
+    assert app.session_state["theme"] == "light"
+    assert app.segmented_control(key="theme_selector").value == "light"
+
+    app.segmented_control(key="theme_selector").set_value("dark").run()
+    assert not app.exception
+    assert app.session_state["theme"] == "dark"
+    assert app.query_params["theme"] == "dark"
+
+    # The URL preference remains authoritative across a fresh script run.
+    app.run()
+    assert app.session_state["theme"] == "dark"
+    assert app.segmented_control(key="theme_selector").value == "dark"
+
+
 def test_relative_database_override_resolves_from_project_root():
     from core.config import ROOT, resolve_db_path
 
@@ -49,7 +68,9 @@ def test_reviewer_can_open_the_role_filtered_navigation(monkeypatch, db):
     assert any("NagrikSetu" in item.value for item in app.markdown)
     assert any("Reviewer" in item.value for item in app.markdown)
     assert sum(item.value.count("Reviewer") for item in app.markdown) == 1
-    assert len(app.sidebar.get("caption")) == 1
+    sidebar_captions = [caption.value for caption in app.sidebar.get("caption")]
+    assert "Preferences" in sidebar_captions
+    assert len(sidebar_captions) == 2
 
 
 def test_demo_staff_home_shows_preapproved_city_assignment_without_warning(monkeypatch, db):

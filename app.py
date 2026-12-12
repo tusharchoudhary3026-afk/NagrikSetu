@@ -3,6 +3,7 @@ import base64
 from pathlib import Path
 
 import streamlit as st
+from streamlit.components.v1 import declare_component
 
 from core.auth import (LoginLockedError, authenticate_identifier, begin_public_phone_registration,
                        begin_staff_registration, get_active_user, get_user_by_email,
@@ -13,9 +14,14 @@ from core.auth import verify_permission
 from core.db import init_db
 from core.config import feature_enabled
 from core.password_policy import score_password
-from core.ui import apply_demo_style, render_userbar
+from core.ui import apply_demo_style, init_theme, render_theme_selector, render_userbar
 from core.geo import is_geography_admin
 from core.geo_ui import render_staff_area_sidebar
+
+_LOGIN_WELCOME = declare_component(
+    "nagriksetu_login_welcome",
+    path=str(Path(__file__).resolve().parent / "components" / "login_welcome" / "frontend"),
+)
 
 
 def _reset_staff_registration():
@@ -25,6 +31,7 @@ def _reset_staff_registration():
 
 st.set_page_config(page_title="NagrikSetu | Civic grievance support", page_icon="🧭",
                    layout="wide", initial_sidebar_state="auto")
+init_theme()
 st.session_state["_nagriksetu_userbar_rendered"] = False
 st.session_state["_nagriksetu_style_rendered"] = False
 init_db()
@@ -193,30 +200,36 @@ else:
 if user and user.get("role") != "public":
     render_staff_area_sidebar(user)
 
+render_theme_selector()
+
 
 if user:
     st.session_state.pop("login_view", None)
     apply_demo_style()
     render_userbar(user)
 else:
-    background_path = Path(__file__).parent / "assets" / "login-background.png"
-    background_data = base64.b64encode(background_path.read_bytes()).decode("ascii")
-    apply_demo_style(login_background_data=background_data)
     login_view = st.session_state.get("login_view", "welcome")
     if login_view not in {"welcome", "signin", "signup"}:
         login_view = "welcome"
         st.session_state["login_view"] = login_view
 
     if login_view == "welcome":
-        with st.container(key="login-welcome"):
-            st.title("Welcome to NagrikSetu")
-            sign_in_col, sign_up_col = st.columns(2, gap="medium")
-            if sign_in_col.button("Sign in", type="primary", width="stretch", key="welcome-signin"):
-                st.session_state["login_view"] = "signin"
-                st.rerun()
-            if sign_up_col.button("Sign up", width="stretch", key="welcome-signup"):
-                st.session_state["login_view"] = "signup"
-                st.rerun()
+        apply_demo_style(login_welcome=True)
+    else:
+        background_path = Path(__file__).parent / "assets" / "login-background.png"
+        background_data = base64.b64encode(background_path.read_bytes()).decode("ascii")
+        apply_demo_style(login_background_data=background_data)
+
+    if login_view == "welcome":
+        action = _LOGIN_WELCOME(
+            theme=st.session_state.get("theme", "light"),
+            key="login_welcome_component",
+            default=None,
+            height=840,
+        )
+        if action in {"signin", "signup"}:
+            st.session_state["login_view"] = action
+            st.rerun()
     else:
         if st.button("← Back", key="login-welcome-back"):
             st.session_state["login_view"] = "welcome"

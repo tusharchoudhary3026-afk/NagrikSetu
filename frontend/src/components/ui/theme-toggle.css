@@ -1,0 +1,80 @@
+.stApp, html, body, #root {
+  background: transparent !important;
+}
+
+.ns-theme-toggle {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 64px;
+  height: 32px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid #d4d4d8;
+  border-radius: 9999px;
+  background: #fff;
+  color: #27272a;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ns-theme-toggle--positioned {
+  position: absolute;
+  top: 3px;
+  left: 2px;
+}
+
+.ns-theme-toggle--dark {
+  border-color: #3f3f46;
+  background: #09090b;
+  color: #f4f4f5;
+}
+
+.ns-theme-toggle:focus-visible {
+  outline: 2px solid #308269;
+  outline-offset: 2px;
+}
+
+.ns-theme-toggle:disabled {
+  cursor: wait;
+}
+
+.ns-theme-toggle__icon,
+.ns-theme-toggle__thumb {
+  position: absolute;
+  top: 3px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+}
+
+.ns-theme-toggle__icon--moon,
+.ns-theme-toggle__icon--sun {
+  opacity: .68;
+}
+
+.ns-theme-toggle__icon--moon { left: 3px; }
+.ns-theme-toggle__icon--sun { right: 3px; }
+
+.ns-theme-toggle__thumb {
+  z-index: 1;
+  left: 3px;
+  border-radius: 50%;
+  background: #e4e4e7;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
+  color: #27272a;
+  transform: translateX(32px);
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1), background-color 180ms ease, color 180ms ease;
+}
+
+.ns-theme-toggle--dark .ns-theme-toggle__thumb {
+  background: #27272a;
+  color: #fff;
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-theme-toggle, .ns-theme-toggle__thumb { transition: none; }
+}

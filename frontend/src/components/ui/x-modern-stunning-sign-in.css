@@ -1,0 +1,65 @@
+html, body, #root { width: 100%; height: 100%; margin: 0; background: transparent !important; }
+body { overflow: hidden; }
+.xlogin, .xlogin * { box-sizing: border-box; }
+.xlogin {
+  --lx: 0; --ly: 0;
+  position: relative; isolation: isolate; width: 100%; height: 840px; min-height: 700px;
+  overflow: hidden; color: #e7e9ea; background: #000;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.xlogin--light { color: #172b23; background: #eef2ef; }
+.xlogin button { font: inherit; cursor: pointer; }
+.xlogin__floor { position: absolute; inset: 0; background: radial-gradient(ellipse 36% 56% at 50% 50%,#35373c 0%,#1d1e22 36%,#0b0b0d 64%,#000 84%); animation: xlogin-fade 1.2s ease-out both; }
+.xlogin--light .xlogin__floor { background: radial-gradient(ellipse 36% 56% at 50% 50%,#fff 0%,#eef2ef 48%,#dce9e1 100%); }
+.xlogin__beam { position: absolute; z-index: -0; left: 50%; top: -200px; width: 640px; height: 560px; margin-left: -320px; filter: blur(26px); mix-blend-mode: screen; animation: xlogin-fade 1.6s .1s ease-out both; }
+.xlogin__beam i { position: absolute; inset: 0; background: linear-gradient(#ffffff33,#ffffff12 70%,transparent); clip-path: polygon(42% 0,58% 0,100% 100%,0 100%); }
+.xlogin__rings { position: absolute; left: 50%; top: 370px; width: 0; height: 0; }
+.xlogin__rings i { position: absolute; left: -150px; top: -26px; width: 300px; height: 52px; border: 1px solid #ffffff59; border-radius: 50%; opacity: 0; animation: xlogin-ring 6s cubic-bezier(.15,.6,.3,1) infinite; }
+.xlogin__rings i:nth-child(2) { animation-delay: 2s; } .xlogin__rings i:nth-child(3) { animation-delay: 4s; }
+.xlogin__shadow { position: absolute; left: 50%; top: 330px; width: 460px; height: 510px; margin-left: -230px; filter: blur(14px); animation: xlogin-fade .8s .25s ease-out both; }
+.xlogin__shadow i { position: absolute; inset: 0; background: linear-gradient(#000000f7,#000000ed 55%,#000000c7); clip-path: polygon(19% 0,81% 0,100% 100%,0 100%); }
+.xlogin--light .xlogin__shadow i { background: linear-gradient(#eef2efed,#eef2efcc 60%,#eef2ef00); }
+.xlogin__key-drop { position: absolute; left: 50%; top: 56px; width: 240px; height: 240px; margin-left: -120px; animation: xlogin-land .9s cubic-bezier(.2,.8,.2,1) both; }
+.xlogin__key { position: relative; display: grid; width: 100%; height: 100%; place-items: center; border-radius: 58px; color: #fff; background: linear-gradient(180deg,#2b2c30,#131417 42%,#060607); box-shadow: inset 0 1.5px 0 #ffffff9e,inset 0 0 0 1px #ffffff0f,inset 0 -12px 26px #000000bf,0 34px 60px -22px #000000f2; }
+.xlogin--light .xlogin__key { color: #fff; background: linear-gradient(180deg,#43866d,#28644f 55%,#174c3b); }
+.xlogin__key svg { width: 190px; height: 194px; overflow: visible; }
+.xlogin__trace { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 46 454; animation: xlogin-trace 5.5s linear infinite; filter: drop-shadow(0 0 6px #fffffff2); }
+.xlogin__live { position: absolute; top: 25px; right: 27px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 1px #ffffffe6; }
+.xlogin__live::after { position: absolute; inset: -5px; border: 1px solid #ffffffbf; border-radius: inherit; content: ""; animation: xlogin-ping 2s ease-out infinite; }
+.xlogin__sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg,transparent 36%,#ffffff2b 48%,#ffffff0a 56%,transparent 64%); background-size: 260% 100%; animation: xlogin-shine 5s ease-in-out infinite; }
+.xlogin__stage { position: absolute; z-index: 1; top: 330px; left: 50%; width: min(360px, calc(100% - 40px)); margin-left: max(-180px, calc((min(360px, 100vw - 40px) / -2))); text-align: center; }
+.xlogin__eyebrow { margin: 0 0 10px; color: #8b98a5; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.xlogin__stage h1 { margin: 0 0 8px; color: #fff; font-size: clamp(34px, 7vw, 44px); font-weight: 750; letter-spacing: -1.3px; line-height: 1.05; }
+.xlogin--light .xlogin__stage h1 { color: #172b23; }
+.xlogin__subhead { margin: 0 0 20px; color: #aeb6bd; font-size: 14px; }
+.xlogin--light .xlogin__subhead { color: #52645a; }
+.xlogin__button { position: relative; display: flex; width: 100%; height: 44px; align-items: center; justify-content: center; margin-bottom: 10px; overflow: hidden; border: 1px solid #536471; border-radius: 9999px; color: #e7e9ea; background: #00000059; font-size: 15px; font-weight: 700; transition: border-color .25s,background .25s,transform .2s; }
+.xlogin__button:hover { transform: translateY(-1px); border-color: #8b98a5; background: #e7e9ea0f; }
+.xlogin__button--primary { border: 0; color: #0f1419; background: #eff3f4; }
+.xlogin__button--primary:hover { background: #d7dbdc; }
+.xlogin--light .xlogin__button { border-color: #829287; color: #172b23; background: #ffffffa6; }
+.xlogin--light .xlogin__button--primary { border-color: #326d57; color: #fff; background: #326d57; }
+.xlogin__or { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; font-size: 14px; }
+.xlogin__or i { height: 1px; flex: 1; background: #2f3336; }
+.xlogin--light .xlogin__or i { background: #b6c3ba; }
+.xlogin__terms { margin: 16px 0 0; color: #71767b; font-size: 12px; line-height: 1.5; }
+.xlogin--light .xlogin__terms { color: #52645a; }
+.xlogin__vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse 75% 80% at 50% 45%,transparent 55%,#000000bf 100%); }
+.xlogin--light .xlogin__vignette { background: radial-gradient(ellipse 75% 80% at 50% 45%,transparent 55%,#eef2ef80 100%); }
+.xlogin__grain { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; opacity: .045; mix-blend-mode: overlay; }
+@keyframes xlogin-fade { from { opacity: 0; } }
+@keyframes xlogin-land { from { opacity: 0; transform: translateY(-44px) scale(.94); filter: blur(12px); } }
+@keyframes xlogin-trace { to { stroke-dashoffset: -1000; } }
+@keyframes xlogin-ping { to { transform: scale(2.6); opacity: 0; } }
+@keyframes xlogin-ring { 0% { transform: scale(1); opacity: 0; } 8% { opacity: .9; } 100% { transform: scale(4.8); opacity: 0; } }
+@keyframes xlogin-shine { 0%,55% { background-position: -100% 0; } 100% { background-position: 100% 0; } }
+@media (max-width: 600px) {
+  .xlogin { height: 760px; min-height: 700px; }
+  .xlogin__key-drop { top: 38px; width: 190px; height: 190px; margin-left: -95px; }
+  .xlogin__key { border-radius: 48px; }
+  .xlogin__key svg { width: 150px; height: 153px; }
+  .xlogin__stage { top: 278px; }
+  .xlogin__rings { top: 340px; }
+}
+@media (prefers-reduced-motion: reduce) { .xlogin *, .xlogin *::before, .xlogin *::after { animation: none !important; transition: none !important; } }

@@ -2,13 +2,14 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import streamlit as st
 import pandas as pd
+import altair as alt
 from scripts.evaluate import run, summary
 from core.config import SIM_LABEL, feature_enabled
 from core.engine8_harness import evaluate_component_3_and_5
 from core.analytics import (detect_emerging_hotspots, get_ownership_gap_report,
                             get_reassignment_breakdown, get_transfer_pattern_summary)
 from scripts.evaluate_duplicates import evaluate_duplicate_pairs
-from core.ui import require_permission
+from core.ui import chart_theme_tokens, require_permission
 from core.safety import evaluate_safety_rubric
 from core.splitter_evaluation import evaluate as evaluate_splitter
 
@@ -55,7 +56,40 @@ if st.button("Run frozen test evaluation", type="primary"):
                          width="stretch", hide_index=True)
         curve = pd.DataFrame(comparison["component_4_curve"]).set_index("threshold")
         st.markdown("**Validation-only coverage / accuracy threshold curve**")
-        st.line_chart(curve[["accuracy", "coverage"]])
+        chart_colors = chart_theme_tokens()
+        chart_data = curve[["accuracy", "coverage"]].rename_axis("threshold").reset_index()
+        chart = (
+            alt.Chart(chart_data)
+            .transform_fold(["accuracy", "coverage"], as_=["series", "value"])
+            .mark_line()
+            .encode(
+                x=alt.X("threshold:Q", title="Threshold", scale=alt.Scale(zero=False)),
+                y=alt.Y("value:Q", title="Score", scale=alt.Scale(zero=False)),
+                color=alt.Color(
+                    "series:N",
+                    scale=alt.Scale(range=chart_colors["series"]),
+                    legend=alt.Legend(title=None),
+                ),
+                tooltip=["threshold:Q", "series:N", "value:Q"],
+            )
+            .configure(
+                background=chart_colors["background"],
+                font="Inter, Noto Sans Devanagari, Segoe UI, sans-serif",
+            )
+            .configure_axis(
+                labelColor=chart_colors["muted"],
+                titleColor=chart_colors["text"],
+                gridColor=chart_colors["grid"],
+                domainColor=chart_colors["grid"],
+                tickColor=chart_colors["grid"],
+            )
+            .configure_legend(
+                labelColor=chart_colors["text"],
+                titleColor=chart_colors["text"],
+            )
+            .configure_view(stroke=chart_colors["grid"])
+        )
+        st.altair_chart(chart, width="stretch")
     if comparison["threshold_used"] is None:
         st.warning("Validation did not meet the minimum coverage target. TF-IDF is not cleared to answer; its cases remain for human review.")
     else:
